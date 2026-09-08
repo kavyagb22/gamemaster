@@ -189,7 +189,7 @@ export function GameFurtherInfo({ game }: { game: GameInfo }) {
         </div>
         <div className="flex flex-row gap-2">
           Game type:{" "}
-          <div className="font-bold">
+          <div className="font-bold flex flex-row gap-2">
             {game.gametype.map((item, index) => (
               <div
                 key={index}

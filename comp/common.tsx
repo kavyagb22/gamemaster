@@ -3,6 +3,10 @@
 import { Eye, EyeOff, Loader2, Plus, X } from "lucide-react";
 import { useState } from "react";
 
+export type SelectOptions = {
+  label: string;
+  value: string | number;
+};
 export function InputBox({
   title,
   value,
@@ -15,14 +19,15 @@ export function InputBox({
   title: string;
   value: string | number | undefined;
   handleChangeAction: (value: any) => void;
-  type?: "text" | "password" | "number" | "email";
+  type?: "text" | "password" | "number" | "email" | "date" | "time";
   required?: boolean;
   error?: string;
   desc?: string;
 }) {
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const isPassword = type == "password";
-  const inputType = isPassword && !showPassword ? type : "text";
+  const inputType =
+    type === "password" ? (showPassword ? "text" : "password") : type;
   return (
     <div className="flex flex-col gap-1 w-full">
       <div className="flex flex-row gap-1 items-center">
@@ -32,7 +37,7 @@ export function InputBox({
 
       <div className="flex flex-row">
         <input
-          className="border border-gray-700 w-full h-8 rounded-md pl-2 pr-8"
+          className="border border-gray-700 w-full h-8 rounded-md px-2 "
           type={inputType}
           value={value === null ? "" : value}
           onChange={(e) => handleChangeAction(e.target.value)}
@@ -47,6 +52,94 @@ export function InputBox({
             {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
         )}
+      </div>
+      {desc !== "" && <div className=" text-sm text-gray-500">{desc}</div>}
+      <div className="text-sm text-red-600">{error}</div>
+    </div>
+  );
+}
+
+export function Dropdown({
+  title,
+  value,
+  handleChangeAction,
+  type = "text",
+  required = false,
+  error = "",
+  desc = "",
+  placeholder = "",
+  options,
+}: {
+  title: string;
+  value: string | number | undefined;
+  handleChangeAction: (value: any) => void;
+  type?: "text" | "password" | "number" | "email" | "date" | "time";
+  required?: boolean;
+  error?: string;
+  desc?: string;
+  placeholder?: string;
+  options: SelectOptions[];
+}) {
+  return (
+    <div className="flex flex-col gap-1 w-full">
+      <div className="flex flex-row gap-1 items-center">
+        <div>{title}</div>
+        {required && <div className="text-red-500 font-bold text-xl">*</div>}
+      </div>
+
+      <div className="flex flex-row">
+        <select
+          className="border border-gray-700 w-full h-8 rounded-md px-2 bg-white text-sm focus:outline-none focus:ring-1 focus:ring-gray-700 cursor-pointer"
+          value={value === undefined || value === null ? "" : value}
+          onChange={(e) => handleChangeAction(e.target.value)}
+          required={required}
+        >
+          <option value="" disabled>
+            {placeholder}
+          </option>
+          {options.map((opt) => (
+            <option key={String(opt.value)} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      {desc !== "" && <div className=" text-sm text-gray-500">{desc}</div>}
+      <div className="text-sm text-red-600">{error}</div>
+    </div>
+  );
+}
+
+export function CheckBox({
+  title,
+  handleChangeAction,
+  required = false,
+  error = "",
+  desc = "",
+  checked,
+}: {
+  title: string;
+  handleChangeAction: (value: any) => void;
+  required?: boolean;
+  error?: string;
+  desc?: string;
+  checked: boolean;
+}) {
+  return (
+    <div className="flex flex-row gap-2 items-center w-full">
+      <div className="flex flex-row gap-1 items-center">
+        <div>{title}</div>
+        {required && <div className="text-red-500 font-bold text-xl">*</div>}
+      </div>
+
+      <div className="flex flex-row">
+        <input
+          type="checkbox"
+          className="h-4 w-4 rounded border-gray-700 text-blue-600 focus:ring-blue-500 cursor-pointer"
+          checked={Boolean(checked)}
+          onChange={(e) => handleChangeAction(e.target.checked)}
+          required={required}
+        />
       </div>
       {desc !== "" && <div className=" text-sm text-gray-500">{desc}</div>}
       <div className="text-sm text-red-600">{error}</div>
@@ -142,8 +235,8 @@ export function DeleteModal({
   loadDelete: boolean;
 }) {
   return (
-    <div className="fixed top-0 left-0 w-full h-full bg-gray-800/75 flex items-center justify-center">
-      <div className="flex bg-white flex-col gap-4 p-4 md:w-[500px] xs:w-[300px] items-center">
+    <div className="fixed top-0 left-0 w-full h-full bg-gray-800/75 flex items-center justify-center z-50 ">
+      <div className="flex bg-white flex-col gap-4 p-4 md:w-[500px] xs:w-[300px] items-center rounded-md">
         <div className="flex flex-row justify-between items-center w-full">
           <div />
           <div className="font-bold text-lg">{title}</div>

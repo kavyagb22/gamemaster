@@ -103,7 +103,7 @@ export default function CalendarPage() {
         </div>
         <div className="mt-6 flex-1 min-h-0 overflow-y-auto pr-2 pb-6">
           <div className="">
-            <CalendarView events={eventInfo} />
+            <CalendarView events={eventInfo} userId={user.id} />
           </div>
         </div>
       </div>

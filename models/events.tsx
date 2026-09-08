@@ -34,3 +34,9 @@ export type NewEvent = {
   end_time: string;
   status?: EVENT_STATUS;
 };
+
+export type UpdateEventRspv = {
+  event_id: number;
+  status: RSPV_STATUS;
+  user_id: number;
+};

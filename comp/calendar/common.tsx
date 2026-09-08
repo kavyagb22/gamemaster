@@ -2,10 +2,12 @@
 "use client";
 
 import { Calendar } from "@/components/ui/calendar";
-import { EventInfo, RSPV_STATUS } from "@/models/events";
+import { EventInfo, RSPV_STATUS, UpdateEventRspv } from "@/models/events";
 import { DeleteIcon, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DeleteModal } from "../common";
+import { toast } from "react-toastify";
+import { apiPost } from "@/helpers/api";
 
 const toDate = (val: string | Date): Date | null => {
   const d = new Date(val);
@@ -21,9 +23,13 @@ const statusArray: { value: RSPV_STATUS; label: string }[] = [
 function RspvLabel({
   status,
   setSelectedStatusAction,
+  eventId,
+  userId,
 }: {
   status: RSPV_STATUS;
-  setSelectedStatusAction: (selectedStatus: RSPV_STATUS | null) => void;
+  setSelectedStatusAction: (selectedStatus: UpdateEventRspv | null) => void;
+  eventId: number;
+  userId: number;
 }) {
   const [changeStatus, setChangeStatus] = useState<boolean>(false);
   const handleStatusClick = () => {
@@ -51,9 +57,10 @@ function RspvLabel({
           {statusArray.map((item, index) => (
             <div key={index}>
               {" "}
-              <div
-                key={index}
-                className={`cursor-pointer px-2 rounded-md py-1
+              {item.value !== status && (
+                <div
+                  key={index}
+                  className={`cursor-pointer px-2 rounded-md py-1
                 ${
                   item.value === "pending"
                     ? "hover:bg-gray-100 hover:ext-gray-500"
@@ -63,10 +70,17 @@ function RspvLabel({
                         ? "hover:bg-red-100 hover:text-red-500"
                         : "hover:bg-yellow-100 hover:text-yellow-500"
                 }`}
-                onClick={() => setSelectedStatusAction(item.value)}
-              >
-                {item.label}
-              </div>
+                  onClick={() =>
+                    setSelectedStatusAction({
+                      status: item.value,
+                      event_id: eventId,
+                      user_id: userId,
+                    })
+                  }
+                >
+                  {item.label}
+                </div>
+              )}
               {index < statusArray.length - 1 && <hr />}
             </div>
           ))}
@@ -76,12 +90,18 @@ function RspvLabel({
   );
 }
 
-export function CalendarView({ events }: { events: EventInfo[] }) {
+export function CalendarView({
+  events,
+  userId,
+}: {
+  events: EventInfo[];
+  userId: number;
+}) {
   const [month, setMonth] = useState<Date>(new Date());
   const [selectedEvents, setSelectedEvents] = useState<EventInfo[] | null>(
     null,
   );
-  const [selectedStatus, setSelectedStatus] = useState<RSPV_STATUS | null>(
+  const [selectedStatus, setSelectedStatus] = useState<UpdateEventRspv | null>(
     null,
   );
   const [loadChangeRspv, setLoadChangeRspv] = useState<boolean>(false);
@@ -111,7 +131,32 @@ export function CalendarView({ events }: { events: EventInfo[] }) {
     setSelectedStatus(null);
   };
 
-  const handleChangeRspv = () => {};
+  const handleChangeRspv = async () => {
+    setLoadChangeRspv(true);
+    if (!selectedStatus) {
+      setLoadChangeRspv(false);
+      toast.error("Status is not selected!");
+      setSelectedStatus(null);
+      return;
+    }
+    try {
+      const response = await apiPost<{
+        status: string;
+        message: string;
+        data: UpdateEventRspv;
+      }>("/events/update-rspv", {
+        status: selectedStatus?.status,
+        event_id: selectedStatus?.event_id,
+        user_id: selectedStatus?.user_id,
+      });
+      toast.success(response.message);
+      setLoadChangeRspv(false);
+      setSelectedStatus(null);
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message);
+    }
+  };
 
   return (
     <div className="grid grid-cols-2 gap-8">
@@ -149,6 +194,8 @@ export function CalendarView({ events }: { events: EventInfo[] }) {
                 <RspvLabel
                   status={event.user_rspv_status}
                   setSelectedStatusAction={setSelectedStatus}
+                  eventId={event.id}
+                  userId={userId}
                 />
               </div>
 

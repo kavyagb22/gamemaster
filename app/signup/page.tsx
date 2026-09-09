@@ -30,7 +30,7 @@ export default function SignupPage() {
     setLoadingData(true);
 
     try {
-      const user = await apiPost<{ status: string; token: string; user: User }>(
+      const user = await apiPost<{ status: string; token: string; data: User }>(
         "/auth/signup",
         {
           firstname: signup.firstname,
@@ -38,13 +38,13 @@ export default function SignupPage() {
           email: signup.email,
           password: signup.password,
           username: signup.username,
-        }
+        },
       );
       console.log("user: ", user);
-      setUser(user.user);
+      setUser(user.data);
       if (user && user.token) {
         localStorage.setItem("token", user.token);
-        setUser(user.user);
+        setUser(user.data);
         setLoadingData(false);
         setSignup({
           firstname: "",

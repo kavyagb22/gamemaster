@@ -221,7 +221,7 @@ export default function CreateEventsModal({
             Dropdown for actual locations will be added
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-2 items-start">
+        {/* <div className="grid grid-cols-2 gap-2 items-start">
           <CheckBox
             title="Recurring event?"
             checked={form.recurring ? form.recurring : false}
@@ -234,26 +234,25 @@ export default function CreateEventsModal({
             placeholder="Select a frequency"
             options={recurrence_options}
           />
+        </div> */}
+        <div className="mt-[-4px]">
+          <InputBox
+            title="Date"
+            value={formatDateForInput(form.date)}
+            handleChangeAction={(e) =>
+              setForm({
+                ...form,
+                date: e ? new Date(`${e}T00:00:00`) : new Date(),
+              })
+            }
+            required
+            type="date"
+            error={""}
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-2 items-start">
-          <div className="mt-[-4px]">
-            <InputBox
-              title="Date/Start date"
-              value={formatDateForInput(form.date)}
-              handleChangeAction={(e) =>
-                setForm({
-                  ...form,
-                  date: e ? new Date(`${e}T00:00:00`) : new Date(),
-                })
-              }
-              required
-              type="date"
-              error={""}
-            />
-          </div>
-
-          <InputBox
+          {/* <InputBox
             title="End Date"
             value={formatDateForInput(form.end_date)}
             handleChangeAction={(e) =>
@@ -264,7 +263,7 @@ export default function CreateEventsModal({
             }
             type="date"
             error={error.end_date}
-          />
+          /> */}
         </div>
         <div className="flex flex-col">
           {" "}

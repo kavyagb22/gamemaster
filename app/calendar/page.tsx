@@ -40,17 +40,7 @@ export default function CalendarPage() {
     }
   };
 
-  useEffect(() => {
-    getHostGroup();
-  }, [user]);
-
-  useEffect(() => {
-    if (!loading && !user) {
-      router.push("/signin");
-    }
-  }, [user, loading, router]);
-
-  const getEvents = async () => {
+   const getEvents = async () => {
     try {
       const response = await apiGet<{ status: string; data: EventsResponse }>(
         "/events/get",
@@ -63,8 +53,18 @@ export default function CalendarPage() {
   };
 
   useEffect(() => {
+    if (!user) return;
+    getHostGroup();
     getEvents();
-  }, []);
+  }, [user]);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push("/signin");
+    }
+  }, [user, loading, router]);
+
+ 
 
   if (loading || !user) {
     return <LoadingSpinner />;
@@ -103,7 +103,11 @@ export default function CalendarPage() {
         </div>
         <div className="mt-6 flex-1 min-h-0 overflow-y-auto pr-2 pb-6">
           <div className="">
-            <CalendarView events={eventInfo} userId={user.id} />
+            <CalendarView
+              events={eventInfo}
+              userId={user.id}
+              onUpdateEventAction={getEvents}
+            />
           </div>
         </div>
       </div>

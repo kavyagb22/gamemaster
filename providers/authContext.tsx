@@ -32,7 +32,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       try {
         const response = await apiGet<{ status: number; data: User }>(
-          "/auth/user"
+          "/auth/user",
         );
         console.log("/auth/user: ", response);
         setUser(response.data);
@@ -51,7 +51,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = () => {
     setUser(null);
     localStorage.removeItem("token");
-    router.push("/signin");
+    router.replace("/signin");
   };
 
   return (

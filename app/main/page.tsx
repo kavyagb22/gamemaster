@@ -14,6 +14,12 @@ export default function MainPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
 
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push("/signin");
+    }
+  }, [user, loading, router]);
+
   if (loading || !user) {
     return <LoadingSpinner />;
   }

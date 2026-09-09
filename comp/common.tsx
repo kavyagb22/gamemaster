@@ -1,7 +1,7 @@
 /** @format */
 "use client";
 import { Eye, EyeOff, Loader2, Plus, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type SelectOptions = {
   label: string;
@@ -234,9 +234,28 @@ export function DeleteModal({
   deleteAction: () => void;
   loadDelete: boolean;
 }) {
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        modalRef.current &&
+        !modalRef.current.contains(event.target as Node)
+      ) {
+        setCloseModalAction();
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [setCloseModalAction]);
   return (
     <div className="fixed top-0 left-0 w-full h-full bg-gray-800/75 flex items-center justify-center z-50 ">
-      <div className="flex bg-white flex-col gap-4 p-4 md:w-[500px] xs:w-[300px] items-center rounded-md">
+      <div
+        className="flex bg-white flex-col gap-4 p-4 md:w-[500px] xs:w-[300px] items-center rounded-md"
+        ref={modalRef}
+      >
         <div className="flex flex-row justify-between items-center w-full">
           <div />
           <div className="font-bold text-lg">{title}</div>

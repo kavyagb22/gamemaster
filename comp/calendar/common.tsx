@@ -4,7 +4,7 @@
 import { Calendar } from "@/components/ui/calendar";
 import { EventInfo, RSPV_STATUS, UpdateEventRspv } from "@/models/events";
 import { DeleteIcon, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DeleteModal } from "../common";
 import { toast } from "react-toastify";
 import { apiPost } from "@/helpers/api";
@@ -25,18 +25,41 @@ function RspvLabel({
   setSelectedStatusAction,
   eventId,
   userId,
+  changeStatus,
+  setChangeStatusAction,
 }: {
   status: RSPV_STATUS;
   setSelectedStatusAction: (selectedStatus: UpdateEventRspv | null) => void;
   eventId: number;
   userId: number;
+  changeStatus: boolean;
+  setChangeStatusAction: (changeStatus: boolean) => void;
 }) {
-  const [changeStatus, setChangeStatus] = useState<boolean>(false);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
   const handleStatusClick = () => {
-    setChangeStatus(!changeStatus);
+    setChangeStatusAction(!changeStatus);
   };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setChangeStatusAction(false);
+      }
+    };
+
+    if (changeStatus) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [changeStatus]);
   return (
-    <div className="relative flex">
+    <div className="relative flex" ref={dropdownRef}>
       <div
         className={`rounded-lg px-2 cursor-pointer
         border ${
@@ -93,9 +116,11 @@ function RspvLabel({
 export function CalendarView({
   events,
   userId,
+  onUpdateEventAction,
 }: {
   events: EventInfo[];
   userId: number;
+  onUpdateEventAction: () => void;
 }) {
   const [month, setMonth] = useState<Date>(new Date());
   const [selectedEvents, setSelectedEvents] = useState<EventInfo[] | null>(
@@ -105,6 +130,8 @@ export function CalendarView({
     null,
   );
   const [loadChangeRspv, setLoadChangeRspv] = useState<boolean>(false);
+  const [selectedDay, setSelectedDay] = useState<Date | null>(null);
+  const [changeStatus, setChangeStatus] = useState<boolean>(false);
 
   const eventDates: Date[] = events
     .map((e) => toDate(e.date))
@@ -119,13 +146,23 @@ export function CalendarView({
   };
 
   const handleDayClick = (day: Date) => {
+    setSelectedDay(day);
     const eventsForSelectedDay = events.filter((e) => {
       const eventDate = new Date(e.date);
       return !isNaN(eventDate.getTime()) && isSameDay(eventDate, day);
     });
-
     setSelectedEvents(eventsForSelectedDay);
   };
+
+  useEffect(() => {
+    if (selectedDay) {
+      const updatedEvents = events.filter((e) => {
+        const eventDate = new Date(e.date);
+        return !isNaN(eventDate.getTime()) && isSameDay(eventDate, selectedDay);
+      });
+      setSelectedEvents(updatedEvents);
+    }
+  }, [events]);
 
   const handleCloseStatusModal = () => {
     setSelectedStatus(null);
@@ -150,8 +187,10 @@ export function CalendarView({
         user_id: selectedStatus?.user_id,
       });
       toast.success(response.message);
+      setChangeStatus(false);
       setLoadChangeRspv(false);
       setSelectedStatus(null);
+      onUpdateEventAction();
     } catch (err: any) {
       console.error(err);
       toast.error(err.message);
@@ -196,6 +235,8 @@ export function CalendarView({
                   setSelectedStatusAction={setSelectedStatus}
                   eventId={event.id}
                   userId={userId}
+                  changeStatus={changeStatus}
+                  setChangeStatusAction={setChangeStatus}
                 />
               </div>
 

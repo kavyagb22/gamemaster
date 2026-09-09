@@ -9,10 +9,16 @@ import {
   Swords,
   LogOut,
   LayoutDashboard,
+  Brain,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
-const menuItems: { title: string; path: string; icon: any }[] = [
+const menuItems: {
+  title: string;
+  path: string;
+  icon: any;
+  hostOnly?: boolean;
+}[] = [
   { title: "Dashboard", path: "/main", icon: <LayoutDashboard /> },
   {
     title: "Calendar",
@@ -29,7 +35,12 @@ const menuItems: { title: string; path: string; icon: any }[] = [
     path: "/games",
     icon: <Dices />,
   },
-
+  {
+    title: "Suggestions",
+    path: "/suggestions",
+    icon: <Brain />,
+    hostOnly: true,
+  },
   {
     title: "Settings",
     path: "/settings",
@@ -38,7 +49,10 @@ const menuItems: { title: string; path: string; icon: any }[] = [
 ];
 export default function Sidemenu() {
   const router = useRouter();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
+  const visibleMenuItems = menuItems.filter(
+    (item) => !item.hostOnly || user?.usertype === "host",
+  );
   return (
     <div className="">
       <div className="flex flex-col justify-between gap-2 h-screen">
@@ -48,7 +62,7 @@ export default function Sidemenu() {
           </div>
           <hr />
           <div className="px-2 py-2 flex flex-col gap-2">
-            {menuItems.map((item, index) => (
+            {visibleMenuItems.map((item, index) => (
               <div
                 key={index}
                 className="flex flex-row gap-2 align-center items-center cursor-pointer hover:bg-gray-200 px-4 py-4 rounded-md"
